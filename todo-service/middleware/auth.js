@@ -1,24 +1,37 @@
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '.env') });
+const axios = require('axios');
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = 'rahasia';
+const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL || 'http://localhost:3003/api/auth';
+const JWT_SECRET = process.env.JWT_SECRET || 'rahasia';
 
-module.exports = (req, res, next) => {
-    // 1. Ambil token dari Header pengirim
-    const token = req.header('x-auth-token');
+module.exports = async (req, res, next) => {
+    const authHeader = req.header('authorization') || req.header('Authorization');
+    const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : authHeader;
+    const token = req.header('x-auth-token') || bearerToken;
 
-    // 2. Kalau tidak ada token, tolak!
     if (!token) {
         return res.status(401).json({ message: 'Akses Ditolak! Tidak ada token.' });
     }
 
     try {
-        // 3. Cek keaslian token
-        const decoded = jwt.verify(token, JWT_SECRET);
-        
-        // 4. Kalau asli, simpan data user ke request agar bisa dipakai nanti
-        req.user = decoded;
-        next(); // Lanjut boleh masuk
+        const response = await axios.post(`${AUTH_SERVICE_URL}/verify`, { token });
+        if (response?.data?.valid) {
+            req.user = { id: response.data.userId, username: response.data.username };
+            return next();
+        }
+
+        return res.status(401).json({ message: 'Token tidak valid!' });
     } catch (error) {
-        res.status(400).json({ message: 'Token tidak valid!' });
+        console.warn('⚠️ Auth service verify failed, fallback ke JWT lokal', error.message);
+
+        try {
+            const decoded = jwt.verify(token, JWT_SECRET);
+            req.user = decoded;
+            next();
+        } catch (verifyError) {
+            res.status(401).json({ message: 'Token tidak valid!' });
+        }
     }
 };

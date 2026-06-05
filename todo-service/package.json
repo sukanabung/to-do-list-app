@@ -1,33 +1,27 @@
 {
-  "name": "todo-api",
+  "name": "todo-service",
   "version": "1.0.0",
-  "description": "REST API designed in Node.js for a TODO application",
+  "description": "Todo microservice for the TODO application",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "nodemon server.js"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/toslimarif/todo-api.git"
-  },
-  "keywords": [
-    "TODO",
-    "REST",
-    "API"
-  ],
-  "author": "Toslim Arif",
+  "keywords": ["todo", "microservice", "api"],
+  "author": "",
   "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/toslimarif/todo-api/issues"
-  },
-  "homepage": "https://github.com/toslimarif/todo-api#readme",
   "dependencies": {
     "axios": "^1.13.4",
     "body-parser": "^1.19.0",
     "cors": "^2.8.6",
+    "dotenv": "^17.2.3",
     "express": "^4.17.1",
     "jsonwebtoken": "^9.0.3",
     "moment-timezone": "^0.5.26",
-    "mongoose": "^9.4.1"
+    "pg": "^8.11.1",
+    "redis": "^4.6.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
   }
 }
